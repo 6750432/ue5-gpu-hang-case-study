@@ -5,6 +5,8 @@
 An independent, sanitized technical case study of a reproducible D3D12 GPU hang in a UE5.5.4 shipping build.
 
 > This repository is not an official document and is not affiliated with any product publisher, platform provider, NVIDIA, or Epic Games.
+>
+> Read [`DISCLAIMER.md`](DISCLAIMER.md) before using, copying, or citing this repository.
 
 ## Why this case study exists
 
@@ -72,5 +74,4 @@ See [`DISCLAIMER.md`](DISCLAIMER.md) and [`PUBLICATION_NOTES.md`](PUBLICATION_NO
 
 ## License
 
-- Documentation: CC BY-NC-SA 4.0
-- Scripts: MIT
+MIT — see [`LICENSE`](LICENSE).
