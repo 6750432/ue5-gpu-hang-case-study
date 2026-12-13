@@ -1,0 +1,73 @@
+# UE5.5.4 D3D12 GPU Hang Case Study
+
+An independent, sanitized technical case study of a reproducible D3D12 GPU hang in a UE5.5.4 shipping build.
+
+> This repository is not an official document and is not affiliated with any product publisher, platform provider, NVIDIA, or Epic Games.
+
+## Why this case study exists
+
+A UE5.5.4 title could reproducibly hang the GPU in a lobby. The crash signature was stable, but the exact shader/pass could not be resolved from the shipping build because shader debug symbols were stripped.
+
+This repository records:
+
+- the crash signature and Aftermath findings;
+- the AA/upscaler test matrix;
+- the cache and saved-data experiments;
+- the `compute_01 / [NVIDIA Internal]` finding;
+- the TPC-local warp stop pattern;
+- the public research that was used to narrow the direction.
+
+No game name, company name, build number, AppID, CrashGUID, raw dump, application log, minidump, registry snapshot, or security-component detail is included.
+
+## Key findings
+
+- 9/9 analyzable crashes stopped in `compute_01`;
+- the shader type was `[NVIDIA Internal]`;
+- all active warps were localized to **GPC 2 / TPC 3**;
+- `0xe10` was fixed in all 9 dumps; the other PC varied;
+- each PC had one active warp;
+- no page fault, no faulted warps;
+- `Device state=Hung`, `Engine reset=true`;
+- the crash still occurred with NVIDIA App, Overlay, and Nsight all at zero processes;
+- a clean driver install was only a temporary change, not a permanent fix;
+- the stop pattern is consistent with a TPC-local synchronization wait/deadlock, but an instruction-level confirmation is still required.
+
+## Structure
+
+```text
+.
+├── README.md
+├── DISCLAIMER.md
+├── SECURITY.md
+├── PUBLICATION_NOTES.md
+├── CHANGELOG.md
+├── LICENSE
+└── case-study/
+    ├── README.md
+    ├── 01-summary.md
+    ├── 02-crash-signature.md
+    ├── 03-upscaler-matrix.md
+    ├── 04-cache-and-saved-tests.md
+    ├── 05-internal-shader-deadlock.md
+    ├── 06-ue4-generic-plugin.md
+    ├── 07-public-research.md
+    ├── crash-pc-matrix.csv
+    └── evidence-and-methods.md
+```
+
+## Scope and boundaries
+
+- Static analysis and offline dump analysis only;
+- no game files were modified;
+- no DLL was injected;
+- no live graphics debugger was attached to the running game;
+- raw crash evidence is not published;
+- no game-specific or company-specific identifiers are included;
+- no bypass, cheat, or tampering instructions are provided.
+
+See [`DISCLAIMER.md`](DISCLAIMER.md) and [`PUBLICATION_NOTES.md`](PUBLICATION_NOTES.md).
+
+## License
+
+- Documentation: CC BY-NC-SA 4.0
+- Scripts: MIT

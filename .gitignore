@@ -1,0 +1,11 @@
+# Raw crash evidence must never be committed.
+*.nv-gpudmp
+*.nvdbg
+CrashContext.runtime-xml
+*.dmp
+*.log
+
+# Local archives and scratch output.
+*.zip
+*.7z
+*.rar
