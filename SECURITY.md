@@ -1,5 +1,7 @@
 # Security Policy
 
+> 中文版：[zh/SECURITY.md](zh/SECURITY.md)
+
 ## Scope
 
 This repository contains a sanitized technical case study of a D3D12 GPU hang. It is not an exploit repository and does not contain bypass, injection, tampering, or cheat-development material.

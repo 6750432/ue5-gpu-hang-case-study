@@ -1,5 +1,7 @@
 # Publication Notes / 脱敏说明
 
+> 中文版：[zh/PUBLICATION_NOTES.md](zh/PUBLICATION_NOTES.md)
+
 **Date: 2026-12-14**
 
 This is the public, generic version of a private technical investigation. It is intentionally less specific than the private evidence package.

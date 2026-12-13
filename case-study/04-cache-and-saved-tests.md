@@ -1,5 +1,7 @@
 # 04 — Cache, Saved-Data, and Driver-State Tests
 
+> 中文：[中文版](../zh/case-study/04-cache-and-saved-tests.md)
+
 ## 1. NVIDIA shader cache (`.nvph`)
 
 ### Procedure

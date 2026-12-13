@@ -1,5 +1,7 @@
 # 02 — Crash Signature
 
+> 中文：[中文版](../zh/case-study/02-crash-signature.md)
+
 ## Stable fields
 
 Every analyzable crash in this case study shared the following fields:

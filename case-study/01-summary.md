@@ -1,5 +1,7 @@
 # 01 — Summary
 
+> 中文：[中文版](../zh/case-study/01-summary.md)
+
 ## Environment
 
 - GPU: NVIDIA GeForce RTX 2060 (TU106-A), 6 GB
@@ -38,7 +40,7 @@ A reproducible GPU hang occurred in the lobby. The crash signature remained stab
 - The crash still occurred with NVIDIA App, Overlay and Nsight all at zero processes.
 - A clean driver install temporarily changed behavior (30+ minutes stable), but the same crash returned later at 100–132 seconds.
 - 9/9 analyzable crashes were localized to **GPC 2 / TPC 3**, with `0xe10` fixed.
-- The stop pattern is consistent with a TPC-local synchronization wait/deadlock, but the instruction at `0xe10` is unknown without shader symbols.
+- The stop pattern is consistent with a TPC-local synchronization wait / stop pattern, but the instruction at `0xe10` is unknown without shader symbols.
 
 ## Current status
 

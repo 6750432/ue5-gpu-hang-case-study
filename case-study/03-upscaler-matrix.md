@@ -1,5 +1,7 @@
 # 03 — Upscaler / Anti-Aliasing Matrix
 
+> 中文：[中文版](../zh/case-study/03-upscaler-matrix.md)
+
 ## Question
 
 Is the hang caused by a specific upscaler or anti-aliasing path?

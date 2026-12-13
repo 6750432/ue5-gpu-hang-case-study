@@ -1,5 +1,7 @@
 # UE5.5.4 D3D12 GPU Hang Case Study
 
+> 中文版：[zh/README.md](zh/README.md)
+
 An independent, sanitized technical case study of a reproducible D3D12 GPU hang in a UE5.5.4 shipping build.
 
 > This repository is not an official document and is not affiliated with any product publisher, platform provider, NVIDIA, or Epic Games.
@@ -30,7 +32,7 @@ No game name, company name, build number, AppID, CrashGUID, raw dump, applicatio
 - `Device state=Hung`, `Engine reset=true`;
 - the crash still occurred with NVIDIA App, Overlay, and Nsight all at zero processes;
 - a clean driver install was only a temporary change, not a permanent fix;
-- the stop pattern is consistent with a TPC-local synchronization wait/deadlock, but an instruction-level confirmation is still required.
+- the stop pattern is consistent with a TPC-local synchronization wait, but an instruction-level confirmation is still required.
 
 ## Structure
 
@@ -42,13 +44,14 @@ No game name, company name, build number, AppID, CrashGUID, raw dump, applicatio
 ├── PUBLICATION_NOTES.md
 ├── CHANGELOG.md
 ├── LICENSE
+├── zh/                        # Chinese translation (same layout)
 └── case-study/
     ├── README.md
     ├── 01-summary.md
     ├── 02-crash-signature.md
     ├── 03-upscaler-matrix.md
     ├── 04-cache-and-saved-tests.md
-    ├── 05-internal-shader-deadlock.md
+    ├── 05-internal-shader-stop-pattern.md
     ├── 06-ue4-generic-plugin.md
     ├── 07-public-research.md
     ├── crash-pc-matrix.csv

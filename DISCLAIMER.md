@@ -1,5 +1,7 @@
 # Disclaimer
 
+> 中文版：[zh/DISCLAIMER.md](zh/DISCLAIMER.md)
+
 **Last updated: 2026-12-14**
 
 ## 1. Purpose and nature

@@ -1,5 +1,7 @@
 # 05 — `compute_01` / `[NVIDIA Internal]` and the TPC-Local Stop Pattern
 
+> 中文：[中文版](../zh/case-study/05-internal-shader-stop-pattern.md)
+
 ## The shader label
 
 Aftermath reported:
@@ -58,7 +60,7 @@ The pattern is more consistent with:
 - a workgroup/CTA barrier or fence that is never satisfied;
 - one warp waiting for data another warp never writes;
 - a spin/wait loop inside the shader;
-- a driver-level scheduling or synchronization bug localized to that TPC;
+- a driver-level scheduling or synchronization issue localized to that TPC;
 - a hardware issue that only manifests on that TPC under this workload.
 
 It is **not** sufficient to call it a race. Aftermath does not report whether the two warps belong to the same workgroup, and without symbols the instruction at `0xe10` cannot be classified as a barrier, fence, load, store, branch, or loop.
@@ -70,7 +72,7 @@ It is **not** sufficient to call it a race. Aftermath does not report whether th
 3. **An integration layer remains active.** A DLSS/Streamline/NGX plugin can be loaded even when the user-facing feature is disabled, and a known Streamline issue involves an early `PresentBefore` hook in a UE5.5.4 packaged build.
 4. **Driver or hardware behavior on one TPC.** The fixed GPC/TPC localization could reflect scheduling, power management, or a hardware boundary rather than the application's command stream.
 
-## What would confirm the diagnosis
+## What would strengthen the diagnosis
 
 In descending order of value:
 

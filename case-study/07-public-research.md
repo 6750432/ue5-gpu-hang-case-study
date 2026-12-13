@@ -1,5 +1,7 @@
 # 07 — Public Research and Related Cases
 
+> 中文：[中文版](../zh/case-study/07-public-research.md)
+
 This is a short list of public references that shaped the test plan. None of them is a confirmed match for this case, and none replaces instruction-level analysis of the local dump.
 
 ## 1. NVIDIA forum — `Internal - Ray Tracing` shader hang

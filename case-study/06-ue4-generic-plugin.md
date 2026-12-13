@@ -1,5 +1,7 @@
 # 06 — The "UE4 generic plugin" DLSS Indicator Label
 
+> 中文：[中文版](../zh/case-study/06-ue4-generic-plugin.md)
+
 ## Observation
 
 With the NVIDIA DLSS indicator enabled, a UE5.5.4 shipping build reported its DLSS integration as:
@@ -33,7 +35,7 @@ The DLSS indicator is a useful state probe:
 - With **DLSS enabled**, the indicator appears, so DLSS super-resolution is executing.
 - With **No AA**, the indicator disappears, so DLSS SR/RR/FG are not presenting frames.
 
-However, the crash still occurs under No AA. That means one of the following must be true:
+However, the crash still occurs under No AA. That leaves one of the following:
 
 1. the hang is unrelated to DLSS;
 2. the hang is in a component shared by all rendering modes; or

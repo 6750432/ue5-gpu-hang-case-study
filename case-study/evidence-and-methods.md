@@ -1,5 +1,7 @@
 # Evidence and Methods
 
+> 中文：[中文版](../zh/case-study/evidence-and-methods.md)
+
 ## Scope
 
 This is a single-machine, single-GPU case study. It documents what was observed and what was excluded; it is not a controlled benchmark or a vendor-certified diagnosis.
