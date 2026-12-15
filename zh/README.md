@@ -10,7 +10,7 @@
 
 ## 为什么写这份记录
 
-某个 UE5.5.4 项目在大厅场景中可复现地挂起 GPU。崩溃特征稳定，但由于发行版剥离了着色器调试符号，无法直接定位到具体的着色器或渲染通道。
+某个 UE5.5.4 项目在大厅场景中可复现地挂起 GPU。崩溃特征稳定，但无法直接定位到具体的着色器或渲染通道：着色器被归类为 `[NVIDIA Internal]`，而 Aftermath 会对内部着色器跳过 shader-info 收集。
 
 本仓库记录：
 
@@ -25,16 +25,19 @@
 
 ## 主要发现
 
-- 9/9 份可分析的崩溃都停在 `compute_01`；
+- 14/14 份可分析的崩溃都停在 `compute_01`；
 - 着色器类型为 `[NVIDIA Internal]`；
 - 所有活跃 warp 都定位在 **GPC 2 / TPC 3**；
-- 9 份 dump 中 `0xe10` 固定不变，另一个 PC 每次不同；
+- 14 份 dump 中 `0xe10` 固定不变，另一个 PC 每次不同；
 - 每个 PC 上只有一个活跃 warp；
 - 没有 page fault，没有 faulted warp；
 - `Device state=Hung`，`Engine reset=true`；
+- `.nvdbg` 缺失是预期结果：内部着色器在 shader-info 收集阶段被跳过；
+- `UE4 generic plugin` 是 Unreal 家族通用档位标签，不是引擎为 UE4 或遭篡改的证据；
 - 在 NVIDIA App、Overlay、Nsight 全部为零进程时仍然崩溃；
+- 六轮 Instant Replay 开/关交叉测试中 3/6 复现，签名一致；
 - 干净重装驱动只是暂时改变，不是永久修复；
-- 停止模式与「TPC 局部的同步等待」一致，但指令级确认仍需要符号。
+- 停止模式与「TPC 局部的同步等待」一致，但指令级确认仍需要 NVIDIA 内部映射或厂商侧采集。
 
 ## 目录结构
 

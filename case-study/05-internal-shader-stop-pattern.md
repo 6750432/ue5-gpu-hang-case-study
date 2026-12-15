@@ -24,9 +24,9 @@ Shader Type: [NVIDIA Internal]
 
 `[NVIDIA Internal]` is an Aftermath shader classification. It means the dump attributes the active warps to an NVIDIA-internal shader, not to a shader compiled from the application's own material or compute passes. It does not, by itself, prove a driver bug: an internal shader can also be doing very heavy or very long work on behalf of an application feature.
 
-## Nine-run localization
+## Fourteen-run localization
 
-Nine crash dumps were analyzed. All nine had the same GPC/TPC localization:
+Fourteen crash dumps were analyzed. All fourteen had the same GPC/TPC localization:
 
 | Run | Time to crash (s) | GPC | TPC | Variable PC | Fixed PC | Warps per PC |
 |---|---:|---:|---:|---|---|---:|
@@ -39,17 +39,49 @@ Nine crash dumps were analyzed. All nine had the same GPC/TPC localization:
 | 7 | 121 | 2 | 3 | `0xb50` | `0xe10` | 1 + 1 |
 | 8 | 109 | 2 | 3 | `0xd50` | `0xe10` | 1 + 1 |
 | 9 | 131 | 2 | 3 | `0xd00` | `0xe10` | 1 + 1 |
+| 10 | 114 | 2 | 3 | `0xb60` | `0xe10` | 1 + 1 |
+| 11 | 112 | 2 | 3 | `0xcc0` | `0xe10` | 1 + 1 |
+| 12 | 147 | 2 | 3 | `0xbf0` | `0xe10` | 1 + 1 |
+| 13 | 118 | 2 | 3 | `0xc40` | `0xe10` | 1 + 1 |
+| 14 | 143 | 2 | 3 | `0xbf0` | `0xe10` | 1 + 1 |
 
 All addresses are offsets inside `compute_01`.
 
 Key observations:
 
-- **9/9** dumps localized the active warps to the same **GPC 2 / TPC 3**.
-- **`0xe10` was present in 9/9** dumps.
-- The other PC varied across eight values: `0xb50`, `0xc40`, `0xc80`, `0xc90`, `0xcc0`, `0xd00`, `0xd40`, `0xd50`.
+- **14/14** dumps localized the active warps to the same **GPC 2 / TPC 3**.
+- **`0xe10` was present in 14/14** dumps.
+- The other PC varied across ten distinct values: `0xb50`, `0xb60`, `0xbf0`, `0xc40`, `0xc80`, `0xc90`, `0xcc0`, `0xd00`, `0xd40`, `0xd50`.
 - Each PC had exactly **one active warp**.
 - There was **no page fault** and **no faulted warp**.
 - The device state was `Hung`, with an engine reset but no adapter reset.
+
+## Cross-over test: Instant Replay ON/OFF
+
+On 2026-12-15, six lobby sessions were run in an alternating sequence: Instant Replay ON, OFF, ON, OFF, ON, OFF (three each).
+
+| Run | Instant Replay | Session duration | Result | Peak GPU util | Event 153 |
+|---|---|---:|---|---:|---|
+| 1 | ON | 205 s | no crash | 70% | — |
+| 2 | OFF | 171 s | GPUCrash at 147 s, variable PC `0xbf0` | 89% | 12:50:32 |
+| 3 | ON | 142 s | GPUCrash at 118 s, variable PC `0xc40` | 100% | 12:52:58 |
+| 4 | OFF | 511 s | no crash | 71% | — |
+| 5 | ON | 174 s | GPUCrash at 143 s, variable PC `0xbf0` | 100% | 13:04:38 |
+| 6 | OFF | 320 s | no crash | 81% | — |
+
+All three crashes had the same signature: `GPUCrash`, `compute_01`, `[NVIDIA Internal]`, `GPC 2 / TPC 3`, fixed `0xe10`, no page fault. Event 153 occurred exactly three times, matching the three crashes.
+
+Results:
+
+- overall: 3/6 sessions crashed;
+- Instant Replay ON: 2/3 crashed;
+- Instant Replay OFF: 1/3 crashed.
+
+This does not show that Instant Replay is a necessary or sufficient factor: both modes crashed, and both modes also survived. The sample is small. The earlier observation of a 7-minute session without a crash while recording is therefore within normal run-to-run variance.
+
+The three crash runs reached 89–100% GPU utilization at the exact Event 153 timestamps; the non-crash runs peaked at 70–81%. This may indicate a workload spike, but the 100% reading may also be the stuck GPU after the hang, so it is not causal proof.
+
+The crash rate in this post-reboot series (3/6) was lower than in the earlier series (11/11). This is consistent with the hang being state/timing dependent, not deterministic in every session.
 
 ## Why this looks like a synchronization wait
 
@@ -72,12 +104,16 @@ It is **not** sufficient to call it a race. Aftermath does not report whether th
 3. **An integration layer remains active.** A DLSS/Streamline/NGX plugin can be loaded even when the user-facing feature is disabled, and a known Streamline issue involves an early `PresentBefore` hook in a UE5.5.4 packaged build.
 4. **Driver or hardware behavior on one TPC.** The fixed GPC/TPC localization could reflect scheduling, power management, or a hardware boundary rather than the application's command stream.
 
+## Why `.nvdbg` does not solve this
+
+Public Aftermath integrations skip shader-info collection for internal shaders. That is why this dump has no hash/location and no `.nvdbg`, even though the driver is capable of embedding shader debug information. A normal symbol build may therefore not produce a usable mapping; the identity has to come from NVIDIA's internal mapping or a vendor-side capture.
+
 ## What would strengthen the diagnosis
 
 In descending order of value:
 
 1. Map `compute_01 @ 0xe10` to SASS/HLSL and identify the instruction type and its synchronization dependency.
-2. Obtain a build with shader symbols, or an internal build that can produce a named shader and a valid hash/location.
+2. Obtain NVIDIA's internal mapping for the shader, or an internal build/capture that can expose its identity. A normal symbol build alone may not help because Aftermath skips internal shaders.
 3. Capture the pipeline and warp state with Nsight Graphics or PIX on a development build.
 4. Test a configuration that disables all NGX/Streamline features and, separately, all plugin loading, to see whether the internal shader disappears from the dump.
 5. Test whether the same workload reproduces on a different GPU/TPC configuration. If it follows the workload rather than the physical TPC, that argues against a hardware-unit-specific fault.

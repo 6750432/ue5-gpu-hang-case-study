@@ -11,17 +11,19 @@
 5. [`05-internal-shader-stop-pattern.md`](05-internal-shader-stop-pattern.md) — `compute_01` / `[NVIDIA Internal]` 与 TPC 局部停止模式。
 6. [`06-ue4-generic-plugin.md`](06-ue4-generic-plugin.md) — DLSS 指示标签与 Streamline 钩子问题。
 7. [`07-public-research.md`](07-public-research.md) — 相关公开资料。
-8. [`crash-pc-matrix.csv`](../../case-study/crash-pc-matrix.csv) — 9 次运行的 GPC/TPC/PC 矩阵。
+8. [`crash-pc-matrix.csv`](../../case-study/crash-pc-matrix.csv) — 14 次运行的 GPC/TPC/PC 矩阵。
 9. [`evidence-and-methods.md`](evidence-and-methods.md) — 方法与局限。
 
 ## 核心结果
 
-- 9/9 份可分析崩溃：`compute_01` / `[NVIDIA Internal]`；
-- 9/9：活跃 warp 定位在 GPC 2 / TPC 3；
-- `0xe10` 在 9 份中固定，另一个 PC 每次不同；
+- 14/14 份可分析崩溃：`compute_01` / `[NVIDIA Internal]`；
+- 14/14：活跃 warp 定位在 GPC 2 / TPC 3；
+- `0xe10` 在 14 份中固定，另一个 PC 每次不同；
 - 每个 PC 上一个活跃 warp；
 - 没有 page fault，没有 faulted warp；
 - `Device state=Hung`，引擎复位；
+- `.nvdbg` 缺失是预期结果：内部着色器在 shader-info 收集阶段被跳过；
+- `UE4 generic plugin` 是 Unreal 家族通用档位标签，不是引擎为 UE4 或遭篡改的证据；
 - 在 NVIDIA App、Overlay、Nsight 全部为零进程时仍然崩溃；
 - 干净重装驱动只是暂时改变，不是永久修复。
 

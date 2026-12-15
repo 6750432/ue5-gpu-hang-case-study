@@ -51,7 +51,7 @@
    - GPC/TPC 定位；
    - 活跃 warp 的 PC。
 3. 仅**离线**使用 Nsight Graphics 2026.4.1 打开 dump，读取 `Crash Info → Active Warps`。
-4. 把九份 dump 汇总为 [`crash-pc-matrix.csv`](../../case-study/crash-pc-matrix.csv)。
+4. 把十四份 dump 汇总为 [`crash-pc-matrix.csv`](../../case-study/crash-pc-matrix.csv)。
 
 没有对发行版进程附加实时调试器。因此分析依赖崩溃后的 GPU 状态，而不是抓取的帧或着色器 trace。
 

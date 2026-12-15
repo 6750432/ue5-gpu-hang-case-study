@@ -88,6 +88,38 @@ https://forums.developer.nvidia.com/t/dlss-4-5-ue5-plugin-causes-crash-on-startu
 
 These are not the same crash. They are useful only as evidence that UE5 + DLSS integration has a history of startup and runtime crashes, and that plugin/engine version compatibility matters.
 
+## Search strategy and comparability
+
+`compute_01` is a fallback label, not a unique crash ID. Public reports that mention it often include a real shader hash; those are not necessarily the same failure.
+
+The investigation's targeted public search found very few reports combining `compute_01`, `[NVIDIA Internal]`, and `Hash N/A`. Those were page-fault cases rather than hangs. No public report matched all of the local criteria:
+
+- hung device;
+- no faulted warps;
+- no page fault;
+- one active warp per PC;
+- fixed `0xe10`.
+
+This supports treating the local signature as a new case rather than a known issue. It also means the useful search terms are the signature, not the fallback name:
+
+```text
+[NVIDIA Internal] + Hung
+no faulted warps
+no page fault
+GPC / TPC localization
+```
+
+## GitHub / open-source research
+
+- [getsentry/sentry PR #129684](https://github.com/getsentry/sentry/pull/129684): Aftermath dumps identify the running shader only by a 64-bit hash; without a matching name, the decoder shows a placeholder such as `compute_01`. Naming requires uploading DXIL binaries keyed by the Aftermath hash. This explains the placeholder, but cannot name a shader whose hash is `N/A`.
+- [getsentry/unreal-tower PR #50](https://github.com/getsentry/unreal-tower/pull/50): a GPU hang does not produce `Faulted Warps`; a page fault does. A shader outside the cooked shader library keeps `compute_01` unless its DXIL binary is uploaded separately.
+- [NVIDIA/nsight-aftermath-samples](https://github.com/NVIDIA/nsight-aftermath-samples): official samples look up shader binaries by hash; they do not provide a naming path for internal shaders.
+- [shader-slang/slang-rhi `aftermath.cpp`](https://github.com/shader-slang/slang-rhi/blob/main/src/aftermath.cpp): public integration with `if (shaderInfo.isInternal) continue;`, consistent with the missing hash/location and `.nvdbg`.
+- [NVIDIA-RTX/Streamline issue #119](https://github.com/NVIDIA-RTX/Streamline/issues/119): DLSS Ray Reconstruction on Vulkan can deterministically lose the device; adjacent NGX/Streamline research, not this D3D12 internal compute path.
+- [GPUOpen FidelityFX-SDK issue #129](https://github.com/GPUOpen-LibrariesAndSDKs/FidelityFX-SDK/issues/129): UE5.5.3 packaged shipping GPU crashes with FSR; adjacent UE5.5 GPU crash, not the same signature.
+
+No public repository or issue was found matching `compute_01` + `[NVIDIA Internal]` + `Hash N/A` + `Hung` + fixed `0xe10`.
+
 ## What public research explains
 
 - `[NVIDIA Internal]` is a legitimate Aftermath classification, not a corrupted name.
@@ -97,9 +129,9 @@ These are not the same crash. They are useful only as evidence that UE5 + DLSS i
 
 ## What public research does not explain
 
-- why all nine local dumps localized to the same GPC/TPC;
-- why `0xe10` was fixed across nine runs;
+- why all fourteen local dumps localized to the same GPC/TPC;
+- why `0xe10` was fixed across fourteen runs;
 - whether the stop is a barrier, fence, memory wait, or loop;
 - whether the trigger is the application, the driver, an NVIDIA library, or the GPU itself.
 
-Those questions require symbols, an internal build, or a vendor-side capture.
+Those questions require NVIDIA's internal shader mapping, an internal build, or a vendor-side capture.

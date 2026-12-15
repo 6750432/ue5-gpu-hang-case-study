@@ -41,7 +41,7 @@ This is the public, generic version of a private technical investigation. It is 
 
 - the generic crash signature (`GPUCrash`, `compute_01`, `[NVIDIA Internal]`, `Device Hung`);
 - GPC/TPC/PC-level active-warp observations;
-- the 9/9 crash matrix, with CrashGUIDs removed;
+- the 14/14 crash matrix, with CrashGUIDs removed;
 - generic AA/upscaler test results;
 - generic cache/saved-data experiment results;
 - public NVIDIA/Epic/Streamline references;

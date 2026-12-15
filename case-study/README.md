@@ -13,17 +13,19 @@ Generic technical record of a reproducible D3D12 GPU hang in a UE5.5.4 shipping 
 5. [`05-internal-shader-stop-pattern.md`](05-internal-shader-stop-pattern.md) — `compute_01` / `[NVIDIA Internal]` and TPC-local stop pattern.
 6. [`06-ue4-generic-plugin.md`](06-ue4-generic-plugin.md) — DLSS indicator label and Streamline hook question.
 7. [`07-public-research.md`](07-public-research.md) — related public NVIDIA/Epic references.
-8. [`crash-pc-matrix.csv`](crash-pc-matrix.csv) — 9-run GPC/TPC/PC matrix.
+8. [`crash-pc-matrix.csv`](crash-pc-matrix.csv) — 14-run GPC/TPC/PC matrix.
 9. [`evidence-and-methods.md`](evidence-and-methods.md) — methods and limitations.
 
 ## Key result
 
-- 9/9 analyzable crashes: `compute_01` / `[NVIDIA Internal]`;
-- 9/9: active warps localized to GPC 2 / TPC 3;
-- `0xe10` fixed in all 9; the other PC varied;
+- 14/14 analyzable crashes: `compute_01` / `[NVIDIA Internal]`;
+- 14/14: active warps localized to GPC 2 / TPC 3;
+- `0xe10` fixed in all 14; the other PC varied;
 - one active warp per PC;
 - no page fault, no faulted warps;
 - `Device state=Hung`, engine reset;
+- no `.nvdbg` is expected: internal shaders are skipped during shader-info collection;
+- `UE4 generic plugin` is a normal Unreal-family NGX slot label, not evidence of UE4 or tampering;
 - the crash persisted with NVIDIA App, Overlay, and Nsight all at zero processes;
 - clean driver install was temporary, not a permanent fix.
 

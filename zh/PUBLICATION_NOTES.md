@@ -39,7 +39,7 @@
 
 - 通用崩溃特征（`GPUCrash`、`compute_01`、`[NVIDIA Internal]`、`Device Hung`）；
 - GPC/TPC/PC 级别的活跃 warp 观察；
-- 移除 CrashGUID 后的 9/9 崩溃矩阵；
+- 移除 CrashGUID 后的 14/14 崩溃矩阵；
 - 通用抗锯齿/超分测试结果；
 - 通用缓存/存档实验结果；
 - 公开的 NVIDIA/Epic/Streamline 引用；

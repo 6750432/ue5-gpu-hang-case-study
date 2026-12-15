@@ -10,7 +10,7 @@ An independent, sanitized technical case study of a reproducible D3D12 GPU hang 
 
 ## Why this case study exists
 
-A UE5.5.4 title could reproducibly hang the GPU in a lobby. The crash signature was stable, but the exact shader/pass could not be resolved from the shipping build because shader debug symbols were stripped.
+A UE5.5.4 title could reproducibly hang the GPU in a lobby. The crash signature was stable, but the exact shader/pass could not be resolved from the shipping build: the shader is classified as `[NVIDIA Internal]`, and Aftermath skips shader-info collection for internal shaders.
 
 This repository records:
 
@@ -25,14 +25,17 @@ No game name, company name, build number, AppID, CrashGUID, raw dump, applicatio
 
 ## Key findings
 
-- 9/9 analyzable crashes stopped in `compute_01`;
+- 14/14 analyzable crashes stopped in `compute_01`;
 - the shader type was `[NVIDIA Internal]`;
 - all active warps were localized to **GPC 2 / TPC 3**;
-- `0xe10` was fixed in all 9 dumps; the other PC varied;
+- `0xe10` was fixed in all 14 dumps; the other PC varied;
 - each PC had one active warp;
 - no page fault, no faulted warps;
 - `Device state=Hung`, `Engine reset=true`;
+- no `.nvdbg` is expected: internal shaders are skipped during shader-info collection;
+- `UE4 generic plugin` is a normal Unreal-family NGX slot label, not evidence of UE4 or tampering;
 - the crash still occurred with NVIDIA App, Overlay, and Nsight all at zero processes;
+- a six-run Instant Replay ON/OFF cross-over reproduced 3/6 crashes with the same signature;
 - a clean driver install was only a temporary change, not a permanent fix;
 - the stop pattern is consistent with a TPC-local synchronization wait, but an instruction-level confirmation is still required.
 

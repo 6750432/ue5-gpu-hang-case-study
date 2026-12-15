@@ -86,6 +86,38 @@ https://forums.developer.nvidia.com/t/dlss-4-5-ue5-plugin-causes-crash-on-startu
 
 这些不是同一个崩溃。它们只能说明 UE5 + DLSS 集成历史上存在启动与运行时崩溃，插件/引擎版本兼容性很重要。
 
+## 搜索策略与可比性
+
+`compute_01` 是兜底标签，不是唯一的崩溃 ID。公开报告中提到它的，往往带有真实着色器哈希；那些不一定是同一个故障。
+
+本次调查的定向公开检索只找到极少数同时包含 `compute_01`、`[NVIDIA Internal]` 和 `Hash N/A` 的报告，而且那些是 page fault 案例，不是挂起。没有公开报告同时满足本案例的全部条件：
+
+- 设备 `Hung`；
+- 没有 faulted warp；
+- 没有 page fault；
+- 每个 PC 一个活跃 warp；
+- `0xe10` 固定。
+
+这支持把本地特征当作一个新案例，而不是已知问题。也意味着有用的搜索词是这些特征，而不是兜底名称：
+
+```text
+[NVIDIA Internal] + Hung
+no faulted warps
+no page fault
+GPC / TPC localization
+```
+
+## GitHub / 开源研究
+
+- [getsentry/sentry PR #129684](https://github.com/getsentry/sentry/pull/129684)：Aftermath dump 只通过 64-bit hash 标识正在运行的 shader；没有对应名字时，decoder 会显示 `compute_01` 这类占位名。要命名需要按 Aftermath hash 上传 DXIL 二进制。这解释了占位名，但无法命名 hash 为 `N/A` 的 shader。
+- [getsentry/unreal-tower PR #50](https://github.com/getsentry/unreal-tower/pull/50)：GPU hang 不产生 `Faulted Warps`；page fault 才产生。不在 cooked shader library 里的 shader 会保留 `compute_01`，除非单独上传 DXIL 二进制。
+- [NVIDIA/nsight-aftermath-samples](https://github.com/NVIDIA/nsight-aftermath-samples)：官方 sample 按 hash 查 shader binary；没有为 internal shader 提供命名路径。
+- [shader-slang/slang-rhi `aftermath.cpp`](https://github.com/shader-slang/slang-rhi/blob/main/src/aftermath.cpp)：公开集成里有 `if (shaderInfo.isInternal) continue;`，与 hash/location 和 `.nvdbg` 缺失一致。
+- [NVIDIA-RTX/Streamline issue #119](https://github.com/NVIDIA-RTX/Streamline/issues/119)：Vulkan 下 DLSS Ray Reconstruction 可确定性触发 device lost；这是相邻的 NGX/Streamline 研究，不是本案例的 D3D12 internal compute 路径。
+- [GPUOpen FidelityFX-SDK issue #129](https://github.com/GPUOpen-LibrariesAndSDKs/FidelityFX-SDK/issues/129)：UE5.5.3 打包版在使用 FSR 时出现 GPU 崩溃；这是相邻的 UE5.5 GPU crash，不是同一签名。
+
+没有找到同时匹配 `compute_01` + `[NVIDIA Internal]` + `Hash N/A` + `Hung` + 固定 `0xe10` 的公开仓库或 issue。
+
 ## 公开研究能解释什么
 
 - `[NVIDIA Internal]` 是合法的 Aftermath 分类，不是损坏的名称。
@@ -95,12 +127,12 @@ https://forums.developer.nvidia.com/t/dlss-4-5-ue5-plugin-causes-crash-on-startu
 
 ## 公开研究不能解释什么
 
-- 为什么本地九份 dump 都定位在同一 GPC/TPC；
-- 为什么 `0xe10` 在九次运行中固定；
+- 为什么本地十四份 dump 都定位在同一 GPC/TPC；
+- 为什么 `0xe10` 在十四次运行中固定；
 - 停止点是 barrier、fence、内存等待，还是循环；
 - 触发者是应用、驱动、某个 NVIDIA 库，还是 GPU 本身。
 
-这些问题需要符号、内部构建或厂商侧采集。
+这些问题需要 NVIDIA 的内部着色器映射、内部构建或厂商侧采集。
 
 ---
 

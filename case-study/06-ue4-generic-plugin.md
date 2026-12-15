@@ -16,26 +16,44 @@ UE4 generic plugin
 
 The application's own crash context identified the engine as UE5.5.4. The indicator label is therefore not an engine version string.
 
-## What the label means
+## What the label actually is
 
-`UE4 generic plugin` is an NGX/DLSS application identity. It is emitted by the DLSS runtime to describe which integration path registered the DLSS feature. It can appear for:
+According to the NGX/DLSS integration mapping, the indicator string is assembled from:
 
-- a generic Unreal Engine DLSS integration that reuses a legacy UE4 registration;
-- a title that ported an older DLSS plugin into a newer engine but kept the original identity;
-- a custom integration that registers under a generic Unreal path.
+- an engine family;
+- a version matcher;
+- a generic CMS/profile slot.
 
-It is **not** proof that the engine is UE4, and it is **not** by itself a bug.
+For Unreal Engine integrations, the family key is `ue4`. That is a **family identifier**, not a version number. The version component is matched generically, so UE5 titles can also map to the `ue4` family slot.
 
-The AppID is redacted here because it is an application-specific identifier. The important technical question is not the number, but whether the integration path is appropriate for the engine version and whether it changes what remains loaded when DLSS is disabled.
+Consequences:
 
-## Why this matters for the hang
+- `UE4 generic plugin` is a normal Unreal-family generic slot label.
+- It is **not** evidence that the engine is UE4.
+- It is **not** evidence that the integration was modified, misconfigured, or tampered with.
+
+The numeric CMS/application ID is redacted in this public version.
+
+## The old-slot clue
+
+The generic slot used by this build appears to be an old profile: it is no longer present in the current public OTA manifest, and the last available snapshot corresponds to a very old slot version.
+
+This is a compatibility clue, not a verdict. An old generic slot can mean:
+
+- the integration was built against an older NGX/DLSS profile;
+- the application relies on a generic fallback instead of a title-specific slot;
+- the runtime still works, but may not receive title-specific tuning.
+
+It does not prove a bug, and it does not explain the hang by itself.
+
+## Why this still matters
 
 The DLSS indicator is a useful state probe:
 
 - With **DLSS enabled**, the indicator appears, so DLSS super-resolution is executing.
 - With **No AA**, the indicator disappears, so DLSS SR/RR/FG are not presenting frames.
 
-However, the crash still occurs under No AA. That leaves one of the following:
+However, the crash still occurs under No AA. That means one of the following must be true:
 
 1. the hang is unrelated to DLSS;
 2. the hang is in a component shared by all rendering modes; or
@@ -55,16 +73,17 @@ This is not proof that the same mechanism caused the crash in this case. It is a
 
 ## Questions for the engine/integration owner
 
-1. Which DLSS/Streamline/NGX integration path is used, and is `UE4 generic plugin` expected for this engine version?
+1. Which Streamline/DLSS/NGX version and integration path is used?
 2. Does the DLSS-G/Streamline plugin still load and register hooks when the user selects No AA?
 3. Can the application be built or configured with all Streamline/DLSS-G plugin loading disabled, as a diagnostic?
 4. Does the internal shader in the crash dump change when that plugin loading is removed?
-5. Is the integration using a current Streamline version and the recommended UE5.5 hook points?
+5. Is the old generic slot intentional, or should the title move to a current title-specific slot?
 
 ## What not to conclude
 
 - Do not conclude "the engine is actually UE4" from the indicator label.
+- Do not conclude "the DLSS integration is tampered with" from the label.
 - Do not conclude "DLSS is the root cause" merely because the label mentions a DLSS plugin.
 - Do not conclude "No AA disables all NVIDIA features." The indicator only shows whether DLSS is presenting; it does not enumerate loaded modules or hooks.
 
-The label is a lead, not a verdict.
+The label is a normal family-slot artifact, not a smoking gun. The plugin-loading question remains open.

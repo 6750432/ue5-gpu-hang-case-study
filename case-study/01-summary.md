@@ -21,7 +21,7 @@ A reproducible GPU hang occurred in the lobby. The crash signature remained stab
 - `Device state=Hung`
 - `Engine reset=true`
 - `DREDHasPageFaultData=false`
-- no `.nvdbg`
+- no `.nvdbg` (expected for an internal shader)
 - `compute_01` / `[NVIDIA Internal]`
 
 ## What was tested
@@ -39,9 +39,12 @@ A reproducible GPU hang occurred in the lobby. The crash signature remained stab
 - Cache clear, saved-data reset and all AA/upscaler modes did not remove the crash.
 - The crash still occurred with NVIDIA App, Overlay and Nsight all at zero processes.
 - A clean driver install temporarily changed behavior (30+ minutes stable), but the same crash returned later at 100–132 seconds.
-- 9/9 analyzable crashes were localized to **GPC 2 / TPC 3**, with `0xe10` fixed.
+- A six-run Instant Replay ON/OFF cross-over reproduced 3/6 crashes with the same signature; Instant Replay is not a necessary or sufficient factor.
+- 14/14 analyzable crashes were localized to **GPC 2 / TPC 3**, with `0xe10` fixed.
 - The stop pattern is consistent with a TPC-local synchronization wait / stop pattern, but the instruction at `0xe10` is unknown without shader symbols.
 
 ## Current status
 
-The issue needs internal shader symbols or a vendor-side capture to identify the instruction at `0xe10`. No further player-side setting changes are recommended.
+The missing `.nvdbg` is consistent with Aftermath's internal-shader path: internal shaders are skipped during shader-info collection, so there is no hash/location to embed. This is not simply a missing-symbols problem.
+
+The next step is a vendor-side mapping of `0xe10` or a development-build capture, not another player-side setting change.

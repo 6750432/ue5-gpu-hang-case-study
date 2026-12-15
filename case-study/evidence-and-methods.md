@@ -53,7 +53,7 @@ That run confirmed the D3D12 debug layer was active but did not produce a readab
    - GPC/TPC localization;
    - active warp PCs.
 3. Nsight Graphics 2026.4.1 was used only **offline** to open the dump and read `Crash Info → Active Warps`.
-4. Nine dumps were aggregated into [`crash-pc-matrix.csv`](crash-pc-matrix.csv).
+4. Fourteen dumps were aggregated into [`crash-pc-matrix.csv`](crash-pc-matrix.csv).
 
 No live debugger was attached to the shipping process. The analysis therefore relies on post-mortem GPU state, not on a captured frame or shader trace.
 

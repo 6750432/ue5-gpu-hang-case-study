@@ -8,3 +8,8 @@ R6,100,2,3,0xcc0,0xe10,1,1,compute_01,[NVIDIA Internal],N/A,N/A,3840,Hung,true,f
 R7,121,2,3,0xb50,0xe10,1,1,compute_01,[NVIDIA Internal],N/A,N/A,3840,Hung,true,false,false,0
 R8,109,2,3,0xd50,0xe10,1,1,compute_01,[NVIDIA Internal],N/A,N/A,3840,Hung,true,false,false,0
 R9,131,2,3,0xd00,0xe10,1,1,compute_01,[NVIDIA Internal],N/A,N/A,3840,Hung,true,false,false,0
+R10,114,2,3,0xb60,0xe10,1,1,compute_01,[NVIDIA Internal],N/A,N/A,3840,Hung,true,false,false,0
+R11,112,2,3,0xcc0,0xe10,1,1,compute_01,[NVIDIA Internal],N/A,N/A,3840,Hung,true,false,false,0
+R12,147,2,3,0xbf0,0xe10,1,1,compute_01,[NVIDIA Internal],N/A,N/A,3840,Hung,true,false,false,0
+R13,118,2,3,0xc40,0xe10,1,1,compute_01,[NVIDIA Internal],N/A,N/A,3840,Hung,true,false,false,0
+R14,143,2,3,0xbf0,0xe10,1,1,compute_01,[NVIDIA Internal],N/A,N/A,3840,Hung,true,false,false,0
